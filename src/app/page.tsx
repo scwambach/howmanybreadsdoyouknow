@@ -11,6 +11,28 @@ import styles from "./page.module.css";
 const clamp = (value: number, min: number, max: number) =>
   Math.min(Math.max(value, min), max);
 
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: "How Many Breads Do You Know?",
+  description:
+    "A chaotic bread-counting web app with a giant number input, the word 'ok,' and a dodgy contact button.",
+  url: "https://howmanybreadsdoyouknow.com/",
+  applicationCategory: "Game",
+  operatingSystem: "Any",
+  browserRequirements: "Requires JavaScript.",
+  inLanguage: "en",
+  author: {
+    "@type": "Organization",
+    name: "How Many Breads Do You Know?",
+  },
+  publisher: {
+    "@type": "Organization",
+    name: "How Many Breads Do You Know?",
+  },
+  isAccessibleForFree: true,
+};
+
 const breadBackground = [
   { x: "8%", y: "16%", size: "3.5rem", delay: "0s", emoji: "🍞" },
   { x: "17%", y: "64%", size: "4.5rem", delay: "0.8s", emoji: "🥖" },
@@ -84,92 +106,104 @@ export default function Home() {
   const releaseMouse = () => setIsMouseHeld(false);
 
   return (
-    <main className={styles.page} onPointerMove={moveContactAway}>
-      <div className={styles.breadBackdrop} aria-hidden="true">
-        {breadBackground.map((bread, index) => (
-          <span
-            key={`${bread.emoji}-${index}`}
-            className={styles.breadPiece}
-            style={
-              {
-                left: bread.x,
-                top: bread.y,
-                fontSize: bread.size,
-                animationDelay: bread.delay,
-              } as React.CSSProperties
-            }
-          >
-            {bread.emoji}
-          </span>
-        ))}
-      </div>
-
-      <span className={`${styles.orb} ${styles.orbOne}`} aria-hidden="true" />
-      <span className={`${styles.orb} ${styles.orbTwo}`} aria-hidden="true" />
-      <span className={`${styles.orb} ${styles.orbThree}`} aria-hidden="true" />
-      <span className={`${styles.orb} ${styles.orbFour}`} aria-hidden="true" />
-
-      <section className={styles.panel}>
-        <h1>How many breads do you know?</h1>
-
-        <form className={styles.form} onSubmit={handleSubmit}>
-          <label className={styles.label} htmlFor="breadCount">
-            Enter your bread count and press for the answer
-          </label>
-          <input
-            id="breadCount"
-            className={styles.input}
-            type="number"
-            inputMode="numeric"
-            value={breadCount}
-            onChange={(event) => setBreadCount(event.target.value)}
-            placeholder="42"
-            aria-label="How many breads do you know"
-          />
-          <button type="submit" className={styles.submitButton}>
-            Submit your answer
-          </button>
-        </form>
-
-        <div className={styles.responseBox} aria-live="polite">
-          {result ? (
-            <span className={styles.response}>{result}</span>
-          ) : (
-            <span className={styles.responsePlaceholder}>
-              awaiting a daring total
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+      />
+      <main className={styles.page} onPointerMove={moveContactAway}>
+        <div className={styles.breadBackdrop} aria-hidden="true">
+          {breadBackground.map((bread, index) => (
+            <span
+              key={`${bread.emoji}-${index}`}
+              className={styles.breadPiece}
+              style={
+                {
+                  left: bread.x,
+                  top: bread.y,
+                  fontSize: bread.size,
+                  animationDelay: bread.delay,
+                } as React.CSSProperties
+              }
+            >
+              {bread.emoji}
             </span>
-          )}
+          ))}
         </div>
-      </section>
 
-      <div ref={contactArenaRef} className={styles.contactArena}>
-        <button
-          type="button"
-          className={styles.contactButton}
-          aria-label="Contact us for questions"
-          style={{
-            left: `${contactPosition.x}%`,
-            top: `${contactPosition.y}%`,
-          }}
-          onPointerDown={handleContactPointerDown}
-          onPointerMove={handleContactPointerMove}
-          onPointerUp={releaseMouse}
-          onPointerLeave={releaseMouse}
-          onPointerCancel={releaseMouse}
-        >
-          Contact us for questions
-        </button>
-      </div>
-
-      {isMouseHeld && (
-        <div
-          className={styles.middleFinger}
-          style={{ left: fingerPosition.x, top: fingerPosition.y }}
+        <span className={`${styles.orb} ${styles.orbOne}`} aria-hidden="true" />
+        <span className={`${styles.orb} ${styles.orbTwo}`} aria-hidden="true" />
+        <span
+          className={`${styles.orb} ${styles.orbThree}`}
           aria-hidden="true"
-        >
-          🖕
+        />
+        <span
+          className={`${styles.orb} ${styles.orbFour}`}
+          aria-hidden="true"
+        />
+
+        <section className={styles.panel}>
+          <h1>How many breads do you know?</h1>
+
+          <form className={styles.form} onSubmit={handleSubmit}>
+            <label className={styles.label} htmlFor="breadCount">
+              Enter your bread count and press for the answer
+            </label>
+            <input
+              id="breadCount"
+              className={styles.input}
+              type="number"
+              inputMode="numeric"
+              value={breadCount}
+              onChange={(event) => setBreadCount(event.target.value)}
+              placeholder="42"
+              aria-label="How many breads do you know"
+            />
+            <button type="submit" className={styles.submitButton}>
+              Submit your answer
+            </button>
+          </form>
+
+          <div className={styles.responseBox} aria-live="polite">
+            {result ? (
+              <span className={styles.response}>{result}</span>
+            ) : (
+              <span className={styles.responsePlaceholder}>
+                awaiting a daring total
+              </span>
+            )}
+          </div>
+        </section>
+
+        <div ref={contactArenaRef} className={styles.contactArena}>
+          <button
+            type="button"
+            className={styles.contactButton}
+            aria-label="Contact us for questions"
+            style={{
+              left: `${contactPosition.x}%`,
+              top: `${contactPosition.y}%`,
+            }}
+            onPointerDown={handleContactPointerDown}
+            onPointerMove={handleContactPointerMove}
+            onPointerUp={releaseMouse}
+            onPointerLeave={releaseMouse}
+            onPointerCancel={releaseMouse}
+          >
+            Contact us for questions
+          </button>
         </div>
-      )}
-    </main>
+
+        {isMouseHeld && (
+          <div
+            className={styles.middleFinger}
+            style={{ left: fingerPosition.x, top: fingerPosition.y }}
+            aria-hidden="true"
+          >
+            🖕
+          </div>
+        )}
+      </main>
+    </>
   );
 }
