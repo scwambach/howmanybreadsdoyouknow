@@ -6,6 +6,8 @@ import {
   useRef,
   useState,
 } from "react";
+import Link from "next/link";
+import { WRAPPED_YEAR } from "./wrapped/breads";
 import styles from "./page.module.css";
 
 const clamp = (value: number, min: number, max: number) =>
@@ -53,6 +55,7 @@ const breadBackground = [
 export default function Home() {
   const [breadCount, setBreadCount] = useState("");
   const [result, setResult] = useState("");
+  const [submittedCount, setSubmittedCount] = useState("");
   const [contactPosition, setContactPosition] = useState({ x: 50, y: 72 });
   const [isMouseHeld, setIsMouseHeld] = useState(false);
   const [fingerPosition, setFingerPosition] = useState({ x: 0, y: 0 });
@@ -61,6 +64,7 @@ export default function Home() {
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setResult("ok");
+    setSubmittedCount(breadCount);
   };
 
   const moveContactAway = (event: ReactPointerEvent<HTMLElement>) => {
@@ -173,6 +177,18 @@ export default function Home() {
               </span>
             )}
           </div>
+
+          {result && (
+            <Link
+              className={styles.wrappedLink}
+              href={{
+                pathname: "/wrapped",
+                query: submittedCount ? { breads: submittedCount } : {},
+              }}
+            >
+              See your {WRAPPED_YEAR} Wrapped
+            </Link>
+          )}
         </section>
 
         <div ref={contactArenaRef} className={styles.contactArena}>

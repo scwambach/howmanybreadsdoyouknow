@@ -231,6 +231,20 @@
   color: rgba(255, 255, 255, 0.7);
 }
 
+.wrappedLink {
+  align-self: center;
+  padding: 0.9rem 1.6rem;
+  border-radius: 999px;
+  background: #160b27;
+  color: #fffaf1;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.wrappedLink:hover {
+  background: #3a1d6e;
+}
+
 .contactArena {
   position: absolute;
   inset: 0;

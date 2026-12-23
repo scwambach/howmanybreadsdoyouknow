@@ -1,0 +1,458 @@
+.stage {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  background: #160b27;
+  font-family: var(--font-geist-sans), sans-serif;
+}
+
+.card {
+  --bg: #ff5ea8;
+  --ink: #160b27;
+  position: relative;
+  height: min(100dvh - 2rem, 900px);
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  background: var(--bg);
+  color: var(--ink);
+  container-type: size;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.card[data-slide="count"] { --bg: #ffb703; }
+.card[data-slide="replies"] { --bg: #1d3557; --ink: #fffaf1; }
+.card[data-slide="breads"] { --bg: #7bdff2; }
+.card[data-slide="percentile"] { --bg: #7eff9a; }
+.card[data-slide="contact"] { --bg: #a78bfa; }
+.card[data-slide="personality"] { --bg: #160b27; --ink: #ffde59; }
+
+/* One unit is 1% of a 9:16 card, so slides also fit short phone screens. */
+.progress,
+.controls,
+.slide {
+  --u: min(1cqw, 0.5625cqh);
+}
+
+.progress {
+  position: absolute;
+  z-index: 3;
+  inset: calc(var(--u) * 4) calc(var(--u) * 5) auto;
+  display: flex;
+  gap: calc(var(--u) * 1.2);
+}
+
+.progress span {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--ink) 28%, transparent);
+}
+
+.progress i {
+  display: block;
+  height: 100%;
+  background: var(--ink);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.progress [data-state="done"] i {
+  transform: none;
+}
+
+.progress [data-state="active"] i {
+  animation: fill 6.5s linear forwards;
+}
+
+.card[data-paused="true"] .progress i {
+  animation-play-state: paused;
+}
+
+.controls {
+  position: absolute;
+  z-index: 3;
+  inset: calc(var(--u) * 5.5) calc(var(--u) * 5) auto;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 4);
+  font-size: max(12px, calc(var(--u) * 3.4));
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.controls span {
+  margin-right: auto;
+}
+
+.controls button,
+.controls a {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.previous,
+.next {
+  position: absolute;
+  z-index: 1;
+  inset: 0 auto 0 0;
+  width: 30%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.next {
+  inset: 0 0 0 auto;
+  width: 70%;
+}
+
+.previous:disabled,
+.next:disabled {
+  cursor: default;
+}
+
+.card :is(button, a):focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: -3px;
+}
+
+/* These cover the whole card, so mark the edge instead of boxing it. */
+.card .previous:focus-visible {
+  outline: none;
+  box-shadow: inset 6px 0 var(--ink);
+}
+
+.card .next:focus-visible {
+  outline: none;
+  box-shadow: inset -6px 0 var(--ink);
+}
+
+.slide {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: calc(var(--u) * 24) calc(var(--u) * 7) calc(var(--u) * 10);
+  pointer-events: none;
+}
+
+.slide > * {
+  position: relative;
+  margin: 0;
+}
+
+.slide > .slices {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.slices path {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation-delay: calc((5 - var(--i)) * 70ms);
+}
+
+.title,
+.heading,
+.countSlide,
+.personality strong {
+  font-weight: 900;
+  letter-spacing: -0.045em;
+  line-height: 0.92;
+  text-wrap: balance;
+}
+
+.title {
+  font-size: calc(var(--u) * 15);
+}
+
+.heading {
+  font-size: calc(var(--u) * 14);
+}
+
+.body {
+  max-width: 24ch;
+  font-size: calc(var(--u) * 6);
+  font-weight: 700;
+  line-height: 1.2;
+  text-wrap: pretty;
+  animation: arrive 0.5s 0.5s ease-out backwards;
+}
+
+.bag {
+  align-self: center;
+  height: calc(var(--u) * 80);
+  overflow: visible;
+}
+
+.clip {
+  animation: clipOn 0.5s 0.4s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.clip text {
+  fill: #fffaf1;
+  font-size: 18px;
+  font-weight: 900;
+}
+
+.countSlide {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--u) * 3);
+  font-size: calc(var(--u) * 8);
+  text-align: center;
+}
+
+.count {
+  font-size: min(calc(var(--u) * 38), calc(var(--u) * 122 / var(--chars)));
+  line-height: 0.85;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.countSlide + .body {
+  align-self: center;
+  text-align: center;
+}
+
+.replies,
+.breads {
+  padding: 0;
+  list-style: none;
+}
+
+.replies li {
+  font-size: calc(var(--u) * (33 - var(--i) * 4.6));
+  font-weight: 900;
+  letter-spacing: -0.05em;
+  line-height: 0.86;
+  animation: arrive 0.45s ease-out backwards;
+  animation-delay: calc(var(--i) * 130ms);
+}
+
+.breads li {
+  display: grid;
+  grid-template-columns: 1ch 1.4em 1fr;
+  align-items: center;
+  gap: calc(var(--u) * 3);
+  min-height: calc(var(--u) * 17);
+  font-size: calc(var(--u) * 8.5);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  animation: arrive 0.45s ease-out backwards;
+  animation-delay: calc((6 - var(--i)) * 160ms);
+}
+
+.breads li[data-known="false"] {
+  font-weight: 500;
+}
+
+.emoji {
+  font-size: 1.2em;
+}
+
+.arena {
+  flex: 1;
+  margin: calc(var(--u) * 6) 0 !important;
+}
+
+.runaway {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  min-height: 48px;
+  padding: calc(var(--u) * 3) calc(var(--u) * 5);
+  border: 0;
+  border-radius: 999px;
+  background: #160b27;
+  color: #fffaf1;
+  font-size: calc(var(--u) * 4);
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+  transition:
+    left 0.18s ease-out,
+    top 0.18s ease-out;
+}
+
+.personality {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: calc(var(--u) * 5);
+  font-size: calc(var(--u) * 6);
+}
+
+.personality strong {
+  font-size: calc(var(--u) * 17);
+  animation: arrive 0.5s 0.3s ease-out backwards;
+}
+
+/* The back of the bag. */
+.facts {
+  padding: calc(var(--u) * 3.5);
+  border: 2px solid #000;
+  background: #fff;
+  color: #000;
+  font-family: Helvetica, Arial, sans-serif;
+  font-size: calc(var(--u) * 4.2);
+  line-height: 1.2;
+}
+
+.facts h2 {
+  margin: 0;
+  border-bottom: 1px solid #000;
+  font-size: calc(var(--u) * 13.4);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  white-space: nowrap;
+}
+
+.facts p,
+.facts dl,
+.facts dd {
+  margin: 0;
+}
+
+.facts > p:first-of-type {
+  padding-top: calc(var(--u) * 1.5);
+}
+
+.serving,
+.facts dl > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: calc(var(--u) * 3);
+}
+
+.serving {
+  padding-bottom: calc(var(--u) * 1.5);
+  border-bottom: calc(var(--u) * 3) solid #000;
+  font-weight: 800;
+}
+
+.facts dl > div {
+  padding: calc(var(--u) * 2.4) 0;
+  border-bottom: 1px solid #000;
+}
+
+.facts dt {
+  font-weight: 800;
+}
+
+.facts dd {
+  text-align: right;
+}
+
+.facts dl > .factsBig {
+  padding: 0;
+  border-bottom-width: calc(var(--u) * 1.5);
+  font-size: calc(var(--u) * 9);
+}
+
+.factsBig dd {
+  font-weight: 900;
+}
+
+.facts .finePrint {
+  padding-top: calc(var(--u) * 2);
+  font-size: max(10px, calc(var(--u) * 3.1));
+}
+
+.actions {
+  display: flex;
+  gap: calc(var(--u) * 3);
+  pointer-events: auto;
+}
+
+.actions > * {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  padding: 0 calc(var(--u) * 2);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: none;
+  color: var(--ink);
+  font-size: calc(var(--u) * 4);
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.actions > button {
+  background: var(--ink);
+  color: #fffaf1;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@keyframes fill {
+  to { transform: none; }
+}
+
+@keyframes arrive {
+  from { opacity: 0; transform: translateY(1.2rem); }
+}
+
+@keyframes rise {
+  from { transform: scale(0); }
+}
+
+@keyframes clipOn {
+  from { opacity: 0; transform: translateY(-60px) rotate(-12deg); }
+}
+
+@media (max-width: 640px) and (orientation: portrait) {
+  .card {
+    width: 100%;
+    height: 100dvh;
+    aspect-ratio: auto;
+    border-radius: 0;
+  }
+}
+
+/* No autoplay: the bars just mark position and you move at your own pace. */
+@media (prefers-reduced-motion: reduce) {
+  .card *,
+  .card .progress [data-state="active"] i {
+    animation: none;
+    transition: none;
+  }
+
+  .progress [data-state="active"] i {
+    transform: none;
+  }
+}
