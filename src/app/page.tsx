@@ -55,41 +55,72 @@ const breadBackground = [
 export default function Home() {
   const [breadCount, setBreadCount] = useState("");
   const [result, setResult] = useState("");
+  const [submissions, setSubmissions] = useState(0);
   const [submittedCount, setSubmittedCount] = useState("");
-  const [contactPosition, setContactPosition] = useState({ x: 50, y: 72 });
+  const [contactOffset, setContactOffset] = useState({ x: 0, y: 0 });
+  const [isContactAwake, setIsContactAwake] = useState(false);
   const [isMouseHeld, setIsMouseHeld] = useState(false);
   const [fingerPosition, setFingerPosition] = useState({ x: 0, y: 0 });
-  const contactArenaRef = useRef<HTMLDivElement | null>(null);
+  const pageRef = useRef<HTMLElement | null>(null);
+  const contactHomeRef = useRef<HTMLDivElement | null>(null);
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setResult("ok");
+    setSubmissions((current) => current + 1);
     setSubmittedCount(breadCount);
   };
 
+  // The button rests below the panel and moves as an offset from that spot.
   const moveContactAway = (event: ReactPointerEvent<HTMLElement>) => {
-    if (!contactArenaRef.current) return;
+    if (event.pointerType !== "mouse") return;
+    if (!pageRef.current || !contactHomeRef.current) return;
 
-    const arenaRect = contactArenaRef.current.getBoundingClientRect();
-    const buttonCenterX =
-      arenaRect.left + arenaRect.width * (contactPosition.x / 100);
-    const buttonCenterY =
-      arenaRect.top + arenaRect.height * (contactPosition.y / 100);
-    const deltaX = event.clientX - buttonCenterX;
-    const deltaY = event.clientY - buttonCenterY;
-    const distance = Math.hypot(deltaX, deltaY);
+    const page = pageRef.current.getBoundingClientRect();
+    const home = contactHomeRef.current.getBoundingClientRect();
+    const homeX = home.left + home.width / 2;
+    const homeY = home.top + home.height / 2;
+    const deltaX = homeX + contactOffset.x - event.clientX;
+    const deltaY = homeY + contactOffset.y - event.clientY;
 
-    if (distance > 170) return;
+    if (Math.hypot(deltaX, deltaY) > 170) return;
 
-    const angle = Math.atan2(deltaY, deltaX) || 0;
+    const angle = Math.atan2(deltaY, deltaX);
     const force = 26 + Math.random() * 52;
-    const xShift = Math.cos(angle + Math.PI) * force;
-    const yShift = Math.sin(angle + Math.PI) * force;
 
-    setContactPosition((current) => ({
-      x: clamp(current.x + (xShift / arenaRect.width) * 100, 8, 92),
-      y: clamp(current.y + (yShift / arenaRect.height) * 100, 12, 88),
-    }));
+    // Run away from the pointer, or dart back past it when against an edge.
+    const dodge = (from: number, shift: number, min: number, max: number) => {
+      const target = from + shift;
+      const escaped =
+        target < min || target > max
+          ? from - Math.sign(shift) * (180 + force)
+          : target;
+      return clamp(escaped, min, max);
+    };
+
+    const marginX = home.width / 2 + 8;
+    const marginY = home.height / 2 + 8;
+
+    setContactOffset({
+      x: dodge(
+        contactOffset.x,
+        Math.cos(angle) * force,
+        page.left + marginX - homeX,
+        page.right - marginX - homeX,
+      ),
+      y: dodge(
+        contactOffset.y,
+        Math.sin(angle) * force,
+        page.top + marginY - homeY,
+        page.bottom - marginY - homeY,
+      ),
+    });
+  };
+
+  const wakeContact = (event: ReactPointerEvent<HTMLElement>) => {
+    if (isContactAwake || event.pointerType !== "mouse") return;
+    setIsContactAwake(true);
+    moveContactAway(event);
   };
 
   const handleContactPointerDown = (
@@ -115,7 +146,11 @@ export default function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
-      <main className={styles.page} onPointerMove={moveContactAway}>
+      <main
+        ref={pageRef}
+        className={styles.page}
+        onPointerMove={isContactAwake ? moveContactAway : undefined}
+      >
         <div className={styles.breadBackdrop} aria-hidden="true">
           {breadBackground.map((bread, index) => (
             <span
@@ -170,7 +205,10 @@ export default function Home() {
 
           <div className={styles.responseBox} aria-live="polite">
             {result ? (
-              <span className={styles.response}>{result}</span>
+              // A new key replays the fade, so repeat answers visibly land.
+              <span key={submissions} className={styles.response}>
+                {result}
+              </span>
             ) : (
               <span className={styles.responsePlaceholder}>
                 awaiting a daring total
@@ -191,15 +229,13 @@ export default function Home() {
           )}
         </section>
 
-        <div ref={contactArenaRef} className={styles.contactArena}>
+        <div ref={contactHomeRef} className={styles.contactHome}>
           <button
             type="button"
             className={styles.contactButton}
             aria-label="Contact us for questions"
-            style={{
-              left: `${contactPosition.x}%`,
-              top: `${contactPosition.y}%`,
-            }}
+            style={{ translate: `${contactOffset.x}px ${contactOffset.y}px` }}
+            onPointerEnter={wakeContact}
             onPointerDown={handleContactPointerDown}
             onPointerMove={handleContactPointerMove}
             onPointerUp={releaseMouse}

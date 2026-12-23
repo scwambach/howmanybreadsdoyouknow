@@ -3,6 +3,8 @@
   min-height: 100vh;
   display: grid;
   place-items: center;
+  align-content: center;
+  gap: 1.5rem;
   padding: 2rem;
   overflow: hidden;
   background:
@@ -245,16 +247,13 @@
   background: #3a1d6e;
 }
 
-.contactArena {
-  position: absolute;
-  inset: 0;
+.contactHome {
+  position: relative;
   z-index: 3;
-  pointer-events: none;
 }
 
 .contactButton {
-  position: absolute;
-  transform: translate(-50%, -50%);
+  display: block;
   border: 2px solid rgba(255, 255, 255, 0.7);
   border-radius: 999px;
   padding: 0.9rem 1.4rem;
@@ -270,14 +269,14 @@
   text-transform: uppercase;
   cursor: pointer;
   box-shadow: 0 18px 35px rgba(41, 21, 77, 0.38);
-  pointer-events: auto;
   transition:
+    translate 160ms ease,
     transform 160ms ease,
     box-shadow 160ms ease;
 }
 
 .contactButton:hover {
-  transform: translate(-50%, -50%) scale(1.05);
+  transform: scale(1.05);
   box-shadow: 0 22px 40px rgba(41, 21, 77, 0.5);
 }
 
@@ -363,7 +362,7 @@
   }
 
   .panel {
-    width: min(95vw, 900px);
+    width: 100%;
     gap: 0.9rem;
   }
 
